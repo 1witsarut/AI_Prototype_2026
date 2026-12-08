@@ -1,7 +1,22 @@
 import time
+import argparse
+
+def parse_input():
+    parser = argparse.ArgumentParser()
+    
+    parser.add_argument(
+        '--round',
+        type=int, 
+        required=True,
+        help='number of rounds for the programto run'
+    )
+    
+    args = parser.parse_args()
+    return args
 
 if _name_ == "_main_" :
-
-    for i in range(50):
+    input_v = parse_input()
+    
+    for i in range(input_v):
         time.sleep(1)
         print(f'xxx{i}xxx')
