@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ cv.name_en }} | CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/witsarutcv.css') }}">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="logo">W</div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M21 19.6l-5.1-5.1A7.5 7.5 0 1 0 14.5 16l5.1 5.1 1.4-1.5zM4 9.5a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0z"/></svg>
+          <input id="searchInput" type="text" placeholder="ค้นหาในหน้านี้ (เช่น Python)">
+        </div>
+      </div>
+      <ul class="nav-links">
+        <li class="active"><a href="#about"><span>🏠</span>Home</a></li>
+        <li><a href="#experience"><span>💼</span>Experience</a></li>
+        <li><a href="#projects"><span>🧩</span>Projects</a></li>
+        <li><a href="#skills"><span>⭐</span>Skills</a></li>
+        <li><button id="themeToggle" title="สลับโหมดสว่าง/มืด"><span>🌙</span>Theme</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ===== Main column ===== -->
+    <div class="main-col">
+
+      <!-- Profile card -->
+      <section class="card profile">
+        <div class="cover"></div>
+        <div class="avatar">{{ cv.initials }}</div>
+        <div class="profile-body">
+          <div class="profile-top">
+            <div>
+              <h1>{{ cv.name_en }} <span class="name-th">({{ cv.name_th }})</span></h1>
+              <p class="headline">{{ cv.headline }}</p>
+              <p class="meta">{{ cv.location }} · <a href="#" id="contactLink">Contact info</a></p>
+              <p class="meta connections">{{ cv.connections }} connections</p>
+            </div>
+            <div class="org">
+              <div class="org-logo small">KKU</div>
+              <span>{{ cv.university }}</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="connectBtn">+ Connect</button>
+            <button class="btn outline" id="messageBtn">Message</button>
+            <button class="btn ghost" onclick="window.print()">Save as PDF</button>
+          </div>
+          <div class="open-to">
+            <strong>Open to work</strong>
+            <p>{{ cv.open_to | join(' · ') }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="card section searchable" id="about">
+        <h2>About</h2>
+        <p class="about-text clamp" id="aboutText">{{ cv.about }}</p>
+        <button class="see-more" data-target="aboutText">…see more</button>
+      </section>
+
+      <!-- Experience -->
+      <section class="card section" id="experience">
+        <h2>Experience</h2>
+        {% for job in cv.experience %}
+        <div class="item searchable">
+          <div class="org-logo">{{ job.logo }}</div>
+          <div class="item-body">
+            <h3>{{ job.title }}</h3>
+            <p class="sub">{{ job.org }} · {{ job.type }}</p>
+            <p class="muted">{{ job.period }}</p>
+            <ul class="points">
+              {% for p in job.points %}<li>{{ p }}</li>{% endfor %}
+            </ul>
+            <p class="item-skills"><strong>Skills:</strong> {{ job.skills | join(' · ') }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Education -->
+      <section class="card section" id="education">
+        <h2>Education</h2>
+        {% for edu in cv.education %}
+        <div class="item searchable">
+          <div class="org-logo">{{ edu.logo }}</div>
+          <div class="item-body">
+            <h3>{{ edu.school }}</h3>
+            <p class="sub">{{ edu.degree }}</p>
+            <p class="muted">{{ edu.period }}</p>
+            <p>{{ edu.detail }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Projects -->
+      <section class="card section" id="projects">
+        <h2>Projects</h2>
+        <div class="project-grid">
+          {% for pj in cv.projects %}
+          <div class="project searchable">
+            <h3>{{ pj.name }}</h3>
+            <p>{{ pj.desc }}</p>
+            <div class="tags">{% for t in pj.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Skills -->
+      <section class="card section" id="skills">
+        <h2>Skills</h2>
+        <ul class="skill-list" id="skillList">
+          {% for s in cv.skills %}
+          <li class="skill searchable {% if loop.index > 5 %}extra hidden{% endif %}">
+            <div>
+              <h3>{{ s.name }}</h3>
+              <p class="muted"><span class="count">{{ s.endorse }}</span> endorsements</p>
+            </div>
+            <button class="btn outline sm endorse">Endorse</button>
+          </li>
+          {% endfor %}
+        </ul>
+        <button class="show-all" id="showAllSkills">Show all {{ cv.skills | length }} skills →</button>
+      </section>
+
+      <!-- Licenses & Certifications -->
+      <section class="card section" id="certs">
+        <h2>Licenses &amp; certifications</h2>
+        {% for c in cv.certifications %}
+        <div class="item searchable">
+          <div class="org-logo">✔</div>
+          <div class="item-body">
+            <h3>{{ c.name }}</h3>
+            <p class="sub">{{ c.issuer }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Languages -->
+      <section class="card section" id="languages">
+        <h2>Languages</h2>
+        {% for l in cv.languages %}
+        <div class="lang searchable">
+          <h3>{{ l.name }}</h3>
+          <p class="muted">{{ l.level }}</p>
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    <!-- ===== Side column ===== -->
+    <aside class="side-col">
+      <section class="card side">
+        <h3>Profile language</h3>
+        <p class="muted">Thai / English</p>
+        <hr>
+        <h3>Public profile &amp; URL</h3>
+        <p class="muted">{{ request.host_url }}WitsarutCV</p>
+        <button class="btn outline sm" id="copyUrl">Copy link</button>
+      </section>
+
+      <section class="card side">
+        <h3>Profile views</h3>
+        <p class="big" id="viewCount">0</p>
+        <p class="muted">ครั้งที่เปิดหน้านี้ในเบราว์เซอร์นี้</p>
+      </section>
+
+      <section class="card side">
+        <h3>Quick contact</h3>
+        <p class="muted">📧 {{ cv.contact.email }}</p>
+        <p class="muted">🔗 {{ cv.contact.linkedin }}</p>
+        <p class="muted">💻 {{ cv.contact.github }}</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    © {{ cv.name_en }} · Built with Flask · HTML · CSS · JavaScript
+  </footer>
+
+  <!-- Contact modal -->
+  <div class="modal hidden" id="contactModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>{{ cv.name_en }}</h2>
+        <button class="close" id="closeModal">✕</button>
+      </div>
+      <h3>Contact Info</h3>
+      <p><strong>Email</strong><br>{{ cv.contact.email }}</p>
+      <p><strong>LinkedIn</strong><br>{{ cv.contact.linkedin }}</p>
+      <p><strong>GitHub</strong><br>{{ cv.contact.github }}</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="{{ url_for('static', filename='js/witsarutcv.js') }}"></script>
+</body>
+</html>
